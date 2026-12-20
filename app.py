@@ -357,7 +357,12 @@ def widget_js():
 
 @app.route("/healthz")
 def healthz():
-    return jsonify({"ok": True, "service": "madcraft-assistant"})
+    cfg = mailer.config_status()
+    return jsonify({
+        "ok": True,
+        "service": "madcraft-assistant",
+        "email_mode": "live" if cfg.get("live") else "outbox",
+    })
 
 
 @app.route("/api/status")
@@ -415,6 +420,7 @@ def api_chat():
 
     response = {
         "session_id": chat["id"],
+        "record_no": chat.get("record_no", ""),
         "reply": result["reply"],
         "quick_replies": result["quick_replies"],
         "action": result["action"],
@@ -448,6 +454,7 @@ def api_chat_history(session_id):
         messages.append(item)
     return jsonify({
         "session_id": session_id,
+        "record_no": chat.get("record_no", ""),
         "messages": messages,
         "hot": hot,
         "ended": bool(state.get("flags", {}).get("ended")),

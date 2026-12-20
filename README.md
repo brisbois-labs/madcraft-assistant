@@ -11,6 +11,20 @@ This project is a standalone build for MadCraft. Early prototype files are kept 
 
 ---
 
+> **Setup warning - read before going live**
+>
+> This is a tested local build. It is **not live yet**. Three things are still needed before customers use it:
+>
+> 1. **Live email alerts.** Without Resend or SMTP settings in `.env`, alerts are only saved to `data/outbox/*.eml` and the desk shows an "Email delivery is not set up yet" warning.
+> 2. **A deployed HTTPS server** with a persistent disk and environment variables (see section 2).
+> 3. **The one-line script tag** on madcraftfab.com (see section 3).
+>
+> Check `/healthz` after the deploy: it must show `"ok": true` and `"email_mode": "live"`.
+>
+> **New to this project?** Read the short [Project Brief](docs/PROJECT-BRIEF.md) for Brennan and any helper or LLM assistant. Then read the step-by-step [Setup and Implementation Guide](docs/SETUP.md) for the full go-live checklist, staff training, backups, and troubleshooting. See [Roadmap and Advanced Goals](docs/ROADMAP.md) for polish items and planned future work.
+
+---
+
 ## What it does
 
 1. **Offers the fastest service at once.** A call bar sits at the top of the chat from the first second: **Call (720) 573-6983**, Text, Email, and a link to the quote tool.
@@ -130,6 +144,9 @@ The app is a single Python service: Flask + SQLite + a static widget. It needs o
 8. Use an always-on instance for business use. A sleeping free instance can miss the idle-chat email sweep and delay replies.
 9. Add a custom domain such as `chat.madcraftfab.com` in Render, then add the DNS record it shows in Cloudflare (the MadCraft site uses Cloudflare DNS). Use the **DNS only** (grey cloud) record unless you configure Cloudflare proxying for WebSockets/long requests correctly; DNS only is the simplest and keeps HTTPS via Render.
 10. Set `MADCRAFT_PUBLIC_URL=https://chat.madcraftfab.com` and redeploy.
+11. Check `https://chat.madcraftfab.com/healthz`. It must show `{"ok": true, "service": "madcraft-assistant", "email_mode": "live"}`. If `email_mode` is `outbox`, live email is not configured yet.
+
+For the full checklist, staff training, backup routine, and troubleshooting table, see [docs/SETUP.md](docs/SETUP.md).
 
 Docker is also included:
 
@@ -246,6 +263,9 @@ Security: admin login uses a signed, HTTP-only session cookie; admin changes req
 | `templates/admin_login.html` | Operator login |
 | `templates/admin.html` | Operator desk |
 | `tests/test_chat.py` | Focused tests for bot, API, email, hours, handoff, and admin |
+| `docs/SETUP.md` | Step-by-step setup, go-live checklist, staff routine, backups, troubleshooting |
+| `docs/ROADMAP.md` | Polish backlog and advanced goals written down for later work |
+| `docs/PROJECT-BRIEF.md` | Short project brief for Brennan, staff, and any helper or LLM assistant |
 | `.env.example` | All settings with comments |
 | `Dockerfile`, `Procfile`, `requirements.txt` | Deployment |
 | `data/chats.db` | Runtime database (created on first run; do not commit) |
@@ -279,3 +299,11 @@ Changing the HOT threshold or adding fields is safe if you rerun the tests. Upda
 - File upload happens on madcraftfab.com/quote, not inside the chat. The chat links to the quote tool and records the file type the visitor says they have.
 - Text and email buttons open the visitor's phone SMS app or email app. The app does not send SMS itself.
 - The assistant does not take payment or promise a price or lead time. MadCraft confirms both.
+
+---
+
+## 9. Docs
+
+- [docs/PROJECT-BRIEF.md](docs/PROJECT-BRIEF.md) - the short brief: what the app is, business facts, status, hard rules, and next steps for Brennan and any helper or LLM assistant.
+- [docs/SETUP.md](docs/SETUP.md) - how to implement the chat for MadCraft, check the live setup, train staff, back up data, and fix common problems.
+- [docs/ROADMAP.md](docs/ROADMAP.md) - visitor experience polish, production readiness items, and advanced goals for later work.

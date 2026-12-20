@@ -678,10 +678,10 @@
                 </svg>
                 <span>Call</span><span class="dock-phone-num">${PHONE_DISPLAY}</span>
               </a>
-              <a class="btn-ghost" href="${SMS_HREF}" data-track="sms">Text</a>
-              <a class="btn-ghost" href="${EMAIL_HREF}" data-track="email">Email</a>
+              <a class="btn-ghost" href="${SMS_HREF}" data-track="sms" aria-label="Text MadCraft at ${PHONE_DISPLAY}">Text</a>
+              <a class="btn-ghost" href="${EMAIL_HREF}" data-track="email" aria-label="Email MadCraft at sales@madcraftfab.com">Email</a>
             </div>
-            <a class="dock-quote" href="${QUOTE_URL}" target="_blank" rel="noopener" data-track="quote">
+            <a class="dock-quote" href="${QUOTE_URL}" target="_blank" rel="noopener" data-track="quote" aria-label="Open the MadCraft quote page to upload a file">
               <span>Have a file? Get a price at madcraftfab.com/quote</span><span aria-hidden="true">&rarr;</span>
             </a>
             <div class="hours-note" data-hours-note hidden></div>
@@ -763,7 +763,9 @@
     shell.setAttribute("aria-modal", "true");
   }
 
+  var MIN_TYPING_MS = 450;
   var sessionId = null;
+  var recordNo = "";
   var businessStatus = null;
   var hot = false;
   var chatEnded = false;
@@ -773,6 +775,9 @@
   var leadTracked = false;
   var openTracked = false;
   var typingEl = null;
+  var typingShownAt = 0;
+  var failedText = "";
+  var failedRow = null;
 
   function scrollToBottom() {
     window.requestAnimationFrame(function () {
@@ -898,8 +903,18 @@
 
   function showTyping() {
     if (typingEl) return;
+    typingShownAt = Date.now();
     typingEl = appendMessage("assistant", "", null, true);
     scrollToBottom();
+  }
+
+  function showReply(fn) {
+    // Keep the typing dots on screen for a short beat so replies do not flash.
+    var wait = Math.max(0, MIN_TYPING_MS - (Date.now() - typingShownAt));
+    window.setTimeout(function () {
+      hideTyping();
+      fn();
+    }, wait);
   }
   function hideTyping() {
     if (typingEl && typingEl.parentNode) typingEl.parentNode.removeChild(typingEl);
@@ -982,6 +997,9 @@
 
   function resetChatUI(showIntro) {
     sessionId = null;
+    recordNo = "";
+    failedText = "";
+    failedRow = null;
     hot = false;
     chatEnded = false;
     leadTracked = false;
@@ -1007,6 +1025,7 @@
       })
       .then(function (data) {
         sessionId = data.session_id || saved;
+        recordNo = data.record_no || "";
         chatEnded = !!data.ended;
         var list = data.messages || [];
         if (!list.length) {
@@ -1064,7 +1083,9 @@
     sendBtn.disabled = true;
     input.value = "";
     clearChips();
-    appendMessage("visitor", text, null);
+    if (failedRow && failedRow.parentNode) failedRow.parentNode.removeChild(failedRow);
+    failedRow = appendMessage("visitor", text, null);
+    failedText = "";
     showTyping();
 
     var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -1097,20 +1118,32 @@
           sessionId = data.session_id;
           setStorage(STORAGE_KEY, sessionId);
         }
+        recordNo = data.record_no || recordNo;
         chatEnded = !!data.ended;
+        failedRow = null;
         setHot(!!data.hot);
-        hideTyping();
-        appendMessage("assistant", data.reply || "Sorry, I did not get a reply. Call or text " + PHONE_DISPLAY + ".", data.quick_replies || []);
-        if (chatEnded) {
-          addSystemNote("Chat record saved - send a new message to start again");
-        }
+        return new Promise(function (resolve) {
+          showReply(function () {
+            appendMessage("assistant", data.reply || "Sorry, I did not get a reply. Call or text " + PHONE_DISPLAY + ".", data.quick_replies || []);
+            if (chatEnded) {
+              addSystemNote(recordNo
+                ? "Chat record saved (" + recordNo + ") - send a new message to start again"
+                : "Chat record saved - send a new message to start again");
+            }
+            resolve();
+          });
+        });
       })
       .catch(function (err) {
         hideTyping();
         var msg = (err && err.name === "AbortError")
           ? "The chat server took too long to answer. Please call or text " + PHONE_DISPLAY + " for the fastest service."
           : ((err && err.message && err.message !== "Failed to fetch") ? err.message : "I could not reach the chat server. Please call or text " + PHONE_DISPLAY + " for the fastest service.");
-        appendMessage("assistant", msg, [{ label: "Call " + PHONE_DISPLAY, href: "tel:" + PHONE_TEL, kind: "call" }]);
+        failedText = text;
+        appendMessage("assistant", msg, [
+          { label: "Try again", text: failedText, kind: "retry" },
+          { label: "Call " + PHONE_DISPLAY, href: "tel:" + PHONE_TEL, kind: "call" }
+        ]);
       })
       .then(function () {
         busy = false;
@@ -1153,8 +1186,29 @@
     else if (href.indexOf("sms:") === 0) track("sms_click", { link_location: "chat_widget" });
   });
 
+  function trapFocus(e) {
+    if (e.key !== "Tab" || !opened || INLINE) return;
+    var nodes = shell.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])');
+    var items = [];
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].getClientRects().length) items.push(nodes[i]);
+    }
+    if (!items.length) return;
+    var first = items[0];
+    var last = items[items.length - 1];
+    var active = shadow.activeElement;
+    if (e.shiftKey && (active === first || active === shell)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && opened) closeChat();
+    trapFocus(e);
   });
 
   // Initialize

@@ -3,5 +3,6 @@ __pycache__/
 .env
 legacy/
 .tmpdata/
+for-brennan.md
 data/*
 !data/.gitkeep
