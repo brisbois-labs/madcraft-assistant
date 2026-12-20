@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MadCraft Assistant | Design &amp; Fabrication - Denver, CO</title>
+  <meta name="description" content="Talk to the MadCraft Assistant to organize your laser cutting, press brake bending, welding, or fabrication order. Call (720) 573-6983 for the fastest service.">
+  <meta name="theme-color" content="#12151c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Cpath d='M6 25V7h4.5L16 15.5 21.5 7H26v18h-4.2V13.2L16 22.5l-5.8-9.3V25H6Z' fill='white'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f6f9;
+      --bg-2: #ffffff;
+      --bg-3: #eceef3;
+      --ink: #12151c;
+      --gray: #5a6072;
+      --gray-2: #8b91a3;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: rgba(37, 99, 235, 0.08);
+      --line: rgba(15, 23, 42, 0.10);
+      --display: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+      --body: 'Barlow', 'Segoe UI', Arial, sans-serif;
+      --mono: 'JetBrains Mono', Consolas, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .page {
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(37, 99, 235, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37, 99, 235, 0.045) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .page::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 420px;
+      background: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.82) 55%, rgba(245, 246, 249, 0) 100%);
+      pointer-events: none;
+    }
+    .page::after {
+      content: "";
+      position: absolute;
+      width: 720px;
+      height: 720px;
+      right: -260px;
+      top: -280px;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.14) 0%, rgba(37, 99, 235, 0) 68%);
+      pointer-events: none;
+    }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      background: var(--blue);
+      border-radius: 5px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.26);
+    }
+    .brand-mark svg { width: 24px; height: 24px; display: block; }
+    .brand-copy { display: flex; flex-direction: column; line-height: 1; }
+    .brand-name {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .brand-sub {
+      margin-top: 4px;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      font-weight: 500;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--gray);
+    }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .top-link {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--gray);
+      padding: 10px 4px;
+    }
+    .top-link:hover { color: var(--blue-dark); }
+    .top-call {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 4px;
+      text-decoration: none;
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: background 0.16s, transform 0.16s;
+    }
+    .top-call:hover { background: var(--blue-dark); transform: translateY(-1px); }
+    .top-call svg { width: 14px; height: 14px; }
+
+    /* Hero layout */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      gap: clamp(28px, 4.5vw, 64px);
+      align-items: start;
+      padding: 42px 0 38px;
+    }
+    .copy { padding-top: 16px; }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--blue-dark);
+    }
+    .kicker::before {
+      content: "";
+      width: 22px;
+      height: 2px;
+      background: var(--blue);
+      display: inline-block;
+    }
+    h1 {
+      margin: 18px 0 0;
+      font-family: var(--display);
+      font-weight: 900;
+      font-size: clamp(54px, 7.2vw, 96px);
+      line-height: 0.86;
+      letter-spacing: -0.005em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    h1 .blue {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 2px 10px 4px;
+      background: var(--blue);
+      color: #fff;
+      transform: skewX(-3deg);
+      box-shadow: 8px 8px 0 rgba(18, 21, 28, 0.12);
+    }
+    h1 .blue span { display: inline-block; transform: skewX(3deg); }
+    .lede {
+      max-width: 530px;
+      margin: 24px 0 0;
+      font-size: 18px;
+      line-height: 1.55;
+      color: #3d4354;
+    }
+    .lede strong { color: var(--ink); font-weight: 600; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 52px;
+      padding: 0 20px;
+      border-radius: 4px;
+      text-decoration: none;
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: background 0.16s, border-color 0.16s, transform 0.16s, color 0.16s;
+    }
+    .btn-primary { background: var(--blue); color: #fff; border: 1px solid var(--blue); }
+    .btn-primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); transform: translateY(-1px); }
+    .btn-secondary { background: #fff; color: var(--ink); border: 1px solid rgba(15, 23, 42, 0.2); }
+    .btn-secondary:hover { border-color: var(--blue); color: var(--blue-dark); transform: translateY(-1px); }
+    .btn svg { width: 17px; height: 17px; }
+    .btn small {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: none;
+      opacity: 0.9;
+    }
+
+    /* Fastest-service strip */
+    .fast-strip {
+      position: relative;
+      margin-top: 30px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 6px;
+      padding: 18px 20px 17px;
+      max-width: 560px;
+      overflow: hidden;
+    }
+    .fast-strip::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(37, 99, 235, 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37, 99, 235, 0.16) 1px, transparent 1px);
+      background-size: 22px 22px;
+      pointer-events: none;
+    }
+    .fast-strip > * { position: relative; }
+    .strip-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #93c5fd;
+    }
+    .strip-title {
+      margin-top: 6px;
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 27px;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .strip-title span { color: #60a5fa; }
+    .strip-detail {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin-top: 12px;
+      font-family: var(--mono);
+      font-size: 10px;
+      line-height: 1.6;
+      letter-spacing: 0.02em;
+      color: #b9c2d6;
+    }
+    .strip-detail b { color: #fff; font-weight: 500; }
+
+    /* Spec grid */
+    .specs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      margin-top: 34px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      max-width: 620px;
+    }
+    .spec { padding: 14px 12px 13px 0; }
+    .spec + .spec { padding-left: 14px; border-left: 1px solid var(--line); }
+    .spec-num {
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 28px;
+      line-height: 1;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+    }
+    .spec-num span { color: var(--blue); }
+    .spec-label {
+      margin-top: 6px;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      font-weight: 500;
+      line-height: 1.45;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gray);
+    }
+
+    /* Chat column */
+    .chat-col { position: relative; }
+    .chat-frame {
+      position: relative;
+      height: min(700px, calc(100vh - 176px));
+      min-height: 620px;
+      width: 100%;
+    }
+    .frame-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gray);
+    }
+    .frame-caption b { color: var(--blue-dark); font-weight: 600; }
+    .frame-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #15803d;
+    }
+    .frame-tag::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14);
+    }
+    .chat-corner {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: var(--blue);
+      border-style: solid;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .chat-corner.tl { top: -5px; left: -5px; border-width: 2px 0 0 2px; }
+    .chat-corner.br { bottom: -5px; right: -5px; border-width: 0 2px 2px 0; }
+    .chat-note {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      margin-top: 12px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      line-height: 1.6;
+      letter-spacing: 0.03em;
+      color: var(--gray);
+    }
+    .chat-note b { color: var(--ink); font-weight: 600; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 16px 0 22px;
+      margin-top: 8px;
+    }
+    .foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 24px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      line-height: 1.7;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--gray);
+    }
+    .foot a { text-decoration: none; color: var(--ink); }
+    .foot a:hover { color: var(--blue-dark); text-decoration: underline; text-underline-offset: 2px; }
+    .foot .staff { color: var(--gray-2); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .copy > * { animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+      .copy .kicker { animation-delay: 0.02s; }
+      .copy h1 { animation-delay: 0.06s; }
+      .copy .lede { animation-delay: 0.12s; }
+      .copy .cta-row { animation-delay: 0.18s; }
+      .copy .fast-strip { animation-delay: 0.24s; }
+      .copy .specs { animation-delay: 0.3s; }
+      .chat-col { animation: rise 0.6s 0.16s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+      @keyframes rise {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    }
+    @media (max-width: 1000px) {
+      .hero { grid-template-columns: 1fr; gap: 34px; padding-top: 30px; }
+      .copy { padding-top: 0; }
+      h1 { font-size: clamp(52px, 12vw, 86px); }
+      .lede { max-width: 640px; }
+      .chat-col { max-width: 680px; margin: 0 auto; width: 100%; }
+      .chat-frame { height: min(700px, 86vh); min-height: 600px; }
+      .fast-strip, .specs { max-width: 640px; }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 16px; }
+      .topbar { padding: 14px 0; gap: 10px; }
+      .brand-name { font-size: 19px; }
+      .brand-sub { font-size: 7.5px; }
+      .brand-mark { width: 34px; height: 34px; }
+      .top-link { display: none; }
+      .top-call { padding: 9px 10px; font-size: 15px; }
+      .top-call span.long { display: none; }
+      .hero { padding: 26px 0 38px; gap: 26px; }
+      .lede { font-size: 16.5px; margin-top: 18px; }
+      .cta-row { margin-top: 20px; }
+      .btn { min-height: 48px; font-size: 18px; padding: 0 15px; }
+      .fast-strip { margin-top: 24px; padding: 15px 15px 14px; }
+      .strip-title { font-size: 23px; }
+      .specs { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 24px; }
+      .spec { padding: 12px 10px 11px 0; }
+      .spec:nth-child(3) { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+      .spec:nth-child(4) { border-top: 1px solid var(--line); }
+      .spec:nth-child(odd) { padding-left: 0; }
+      .chat-frame { height: min(700px, 84vh); min-height: 590px; }
+      .chat-note { font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="wrap">
+      <header class="topbar">
+        <a class="brand" href="https://madcraftfab.com" target="_blank" rel="noopener" aria-label="MadCraft Design and Fabrication">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none"><path d="M4.5 27V5h5.4L16 15.4 22.1 5h5.4v22h-5V12.7L16 23.1 10.5 12.7V27h-6Z" fill="#fff"/></svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-name">Madcraft</span>
+            <span class="brand-sub">Design &amp; Fabrication &middot; Denver, CO</span>
+          </span>
+        </a>
+        <div class="top-actions">
+          <a class="top-link" href="https://madcraftfab.com" target="_blank" rel="noopener">Madcraftfab.com</a>
+          <a class="top-call" href="tel:+17205736983">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>
+            <span>Call <span class="long">(720) 573-6983</span></span>
+          </a>
+        </div>
+      </header>
+
+      <main class="hero">
+        <section class="copy" aria-label="MadCraft assistant introduction">
+          <div class="kicker">Shop assistant &middot; Denver, CO</div>
+          <h1>Metal parts,<br><span class="blue"><span>made easy.</span></span></h1>
+          <p class="lede">
+            Laser cutting, press brake bending, welding, and fabrication from our Denver shop.
+            <strong>Call or text (720) 573-6983 for the fastest service</strong>, or use the assistant to build your order brief in about a minute.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="tel:+17205736983">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>
+              Call <small>(720) 573-6983</small>
+            </a>
+            <a class="btn btn-secondary" href="https://madcraftfab.com/quote" target="_blank" rel="noopener">Upload your file &rarr;</a>
+          </div>
+
+          <div class="fast-strip" aria-label="Fastest service details">
+            <div class="strip-label">// Fastest service</div>
+            <div class="strip-title">Talk to a MadCraft pro. <span>Call or text.</span></div>
+            <div class="strip-detail">
+              <span><b>(720) 573-6983</b></span>
+              <span>Mon&ndash;Fri <b>7 AM&ndash;4 PM</b></span>
+              <span><b>4444 York St, Denver, CO 80216</b></span>
+              <span><b>sales@madcraftfab.com</b></span>
+            </div>
+          </div>
+
+          <div class="specs" aria-label="Shop capabilities">
+            <div class="spec">
+              <div class="spec-num">6 <span>kW</span></div>
+              <div class="spec-label">Fiber laser<br>5&times;10 ft bed</div>
+            </div>
+            <div class="spec">
+              <div class="spec-num">&plusmn;<span>.005</span>&Prime;</div>
+              <div class="spec-label">Laser cut<br>tolerance</div>
+            </div>
+            <div class="spec">
+              <div class="spec-num">5&ndash;<span>10</span></div>
+              <div class="spec-label">Typical lead<br>days</div>
+            </div>
+            <div class="spec">
+              <div class="spec-num">1 <span>&rarr; &infin;</span></div>
+              <div class="spec-label">One-offs to<br>production runs</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="chat-col" aria-label="MadCraft assistant chat">
+          <div class="frame-caption">
+            <span><b>//</b> Live order desk</span>
+            <span class="frame-tag">Assistant online</span>
+          </div>
+          <span class="chat-corner tl" aria-hidden="true"></span>
+          <div id="madcraft-chat" class="chat-frame"></div>
+          <span class="chat-corner br" aria-hidden="true"></span>
+          <div class="chat-note">
+            <span><b>HOT leads</b> get a call prompt right away.</span>
+            <span><b>No minimum order.</b></span>
+            <span><b>DXF, DWG, STEP</b> accepted.</span>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <div class="foot">
+          <span><a href="https://madcraftfab.com" target="_blank" rel="noopener">MadCraft Design and Fabrication</a> &middot; 4444 York St, Denver, CO 80216 &middot; (720) 573-6983</span>
+          <span><a class="staff" href="/admin">Operator desk</a></span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="/widget.js" data-inline="true" data-target="#madcraft-chat" data-api=""></script>
+</body>
+</html>

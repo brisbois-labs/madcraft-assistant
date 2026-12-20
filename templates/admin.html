@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Chat Desk | MadCraft Assistant</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Cpath d='M6 25V7h4.5L16 15.5 21.5 7H26v18h-4.2V13.2L16 22.5l-5.8-9.3V25H6Z' fill='white'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f6f9;
+      --bg-2: #eceef3;
+      --ink: #12151c;
+      --ink-2: #2b3040;
+      --gray: #5a6072;
+      --gray-2: #8b91a3;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --line: rgba(15, 23, 42, 0.10);
+      --line-strong: rgba(15, 23, 42, 0.18);
+      --green: #15803d;
+      --amber: #b45309;
+      --red: #b91c1c;
+      --display: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+      --body: 'Barlow', 'Segoe UI', Arial, sans-serif;
+      --mono: 'JetBrains Mono', Consolas, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(37, 99, 235, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37, 99, 235, 0.035) 1px, transparent 1px);
+      background-size: 48px 48px;
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 14.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--blue-dark); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: var(--ink);
+      background-image:
+        linear-gradient(rgba(37, 99, 235, 0.15) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37, 99, 235, 0.15) 1px, transparent 1px);
+      background-size: 22px 22px;
+      border-bottom: 3px solid var(--blue);
+      color: #fff;
+    }
+    .wrap { max-width: 1460px; margin: 0 auto; padding: 0 22px; }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 62px; padding-top: 8px; padding-bottom: 8px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; background: var(--blue); border-radius: 5px; flex: 0 0 34px; }
+    .brand-mark svg { width: 22px; height: 22px; display: block; }
+    .brand-name { font-family: var(--display); font-weight: 800; font-size: 21px; line-height: 1; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+    .brand-name span { font-family: var(--mono); font-size: 9px; font-weight: 500; letter-spacing: 0.12em; color: #93c5fd; margin-left: 6px; vertical-align: 2px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .email-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 3px;
+      font-family: var(--mono); font-size: 9px; font-weight: 500; letter-spacing: 0.04em;
+      border: 1px solid rgba(255, 255, 255, 0.18); color: #dbeafe; max-width: 440px;
+    }
+    .email-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #4ade80; flex: 0 0 6px; }
+    .email-pill.warn { color: #fde68a; border-color: rgba(253, 230, 138, 0.4); }
+    .email-pill.warn::before { background: #f59e0b; }
+    .top-link { color: #dbeafe; text-decoration: none; font-family: var(--mono); font-size: 9.5px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 2px; }
+    .top-link:hover { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
+    .logout-form { margin: 0; }
+    .logout-btn { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 4px; padding: 6px 9px; font-family: var(--mono); font-size: 9.5px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+    .logout-btn:hover { background: rgba(37, 99, 235, 0.45); border-color: #93c5fd; }
+
+    main.wrap { padding-top: 22px; padding-bottom: 40px; }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .kicker { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue-dark); }
+    h1 { margin: 4px 0 0; font-family: var(--display); font-weight: 900; font-size: 42px; line-height: 0.95; letter-spacing: 0.01em; text-transform: uppercase; }
+    .head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-blue, .btn-outline, .btn-danger, .btn-small {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 4px; text-decoration: none;
+      font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; min-height: 36px; padding: 0 12px;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
+    }
+    .btn-blue { background: var(--blue); color: #fff; border: 1px solid var(--blue); }
+    .btn-blue:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+    .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line-strong); }
+    .btn-outline:hover { border-color: var(--blue); color: var(--blue-dark); }
+    .btn-danger { background: #fff; color: var(--red); border: 1px solid #fca5a5; }
+    .btn-danger:hover { background: #fef2f2; }
+    .btn-small { min-height: 32px; padding: 0 10px; font-size: 9px; }
+    .btn-blue:focus-visible, .btn-outline:focus-visible, .btn-danger:focus-visible, .btn-small:focus-visible, .logout-btn:focus-visible, .stat:focus-visible, .item:focus-visible, textarea:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid #60a5fa; outline-offset: 2px;
+    }
+    button:disabled { opacity: 0.55; cursor: default; }
+
+    .banner {
+      display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin-top: 14px; padding: 10px 13px;
+      border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 5px; background: #fff; font-size: 13px;
+    }
+    .banner.warn { border-left-color: #f59e0b; background: #fffbeb; }
+    .banner.live { border-left-color: #16a34a; background: #f0fdf4; }
+    .banner .banner-text { flex: 1 1 300px; line-height: 1.5; }
+    .banner b { font-weight: 600; }
+    .banner code { font-family: var(--mono); font-size: 11px; background: rgba(15, 23, 42, 0.06); padding: 1px 4px; border-radius: 2px; }
+    .banner-result { font-family: var(--mono); font-size: 10px; color: var(--gray); flex-basis: 100%; word-break: break-word; }
+    .banner-result.ok { color: var(--green); }
+    .banner-result.warn { color: var(--amber); }
+
+    .stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; margin-top: 16px; }
+    .stat {
+      position: relative; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 11px 13px 10px;
+      transition: border-color 0.14s, box-shadow 0.14s, transform 0.14s;
+    }
+    .stat:hover { border-color: rgba(37, 99, 235, 0.5); transform: translateY(-1px); }
+    .stat.active { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18); }
+    .stat .k { font-family: var(--mono); font-size: 9px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray); }
+    .stat .n { margin-top: 3px; font-family: var(--display); font-weight: 800; font-size: 32px; line-height: 1; color: var(--ink); }
+    .stat.hot .n { color: var(--blue); }
+    .stat.warm .n { color: var(--amber); }
+    .stat.sus .n { color: var(--red); }
+    .stat.review .n { color: #6d28d9; }
+    .stat.all .n { color: var(--ink); }
+
+    .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .search-wrap { position: relative; flex: 1 1 260px; max-width: 480px; }
+    .search-wrap svg { position: absolute; left: 11px; top: 50%; width: 15px; height: 15px; transform: translateY(-50%); color: var(--gray-2); pointer-events: none; }
+    .search-wrap input { width: 100%; height: 38px; padding: 0 12px 0 33px; border: 1px solid var(--line-strong); border-radius: 4px; background: #fff; color: var(--ink); outline: none; font-size: 14px; }
+    .search-wrap input:focus { border-color: var(--blue); }
+    .toolbar-note { margin-left: auto; font-family: var(--mono); font-size: 9px; letter-spacing: 0.03em; color: var(--gray-2); }
+
+    .workspace { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 14px; align-items: start; margin-top: 12px; }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .list-panel { position: sticky; top: 80px; display: flex; flex-direction: column; max-height: calc(100vh - 98px); }
+    .list-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: #fff; }
+    .list-head .label { font-family: var(--mono); font-size: 9px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray); }
+    .list-head .shown { font-family: var(--mono); font-size: 9px; color: var(--gray-2); }
+    .list-scroll { overflow-y: auto; flex: 1 1 auto; min-height: 160px; scrollbar-width: thin; scrollbar-color: rgba(15, 23, 42, 0.22) transparent; }
+    .empty-list { padding: 28px 18px; text-align: center; color: var(--gray); font-size: 13.5px; line-height: 1.6; }
+    .empty-list b { display: block; font-family: var(--display); font-size: 21px; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink); margin-bottom: 4px; }
+    .item {
+      display: block; width: 100%; text-align: left; background: #fff; border: 0; border-bottom: 1px solid var(--line);
+      border-left: 4px solid transparent; padding: 10px 12px 9px 11px; color: var(--ink); transition: background 0.12s;
+    }
+    .item:hover { background: #f8faff; }
+    .item.active { background: #eff6ff; border-left-color: var(--blue); }
+    .item.cls-hot { border-left-color: var(--blue); }
+    .item.cls-warm { border-left-color: #d97706; }
+    .item.cls-sus { border-left-color: #dc2626; }
+    .item.cls-closed { border-left-color: #9ca3af; }
+    .item.active.cls-hot { border-left-color: var(--blue-dark); }
+    .item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .rec { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.02em; color: var(--gray); }
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 2px; font-family: var(--mono);
+      font-size: 8.5px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .badge.hot { background: var(--blue); color: #fff; }
+    .badge.warm { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .badge.sus { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .badge.open { background: #eef2f7; color: #475569; border-color: #cbd5e1; }
+    .badge.closed { background: #f1f5f9; color: #64748b; border-color: #cbd5e1; }
+    .badge.live { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .badge.sent { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .badge.outbox { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .badge.failed { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .badge.review { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+    .review-tag {
+      display: inline-flex; align-items: center; padding: 2px 5px; border-radius: 2px; border: 1px solid #c4b5fd;
+      background: #f5f3ff; color: #5b21b6; font-family: var(--mono); font-size: 8px; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+    }
+    .item-name { margin-top: 5px; font-weight: 600; font-size: 14.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-meta { margin-top: 2px; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-preview { margin-top: 1px; font-size: 12px; color: var(--gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 5px; font-family: var(--mono); font-size: 8.5px; color: var(--gray-2); letter-spacing: 0.02em; }
+    .item-bottom .score { color: var(--gray); font-weight: 500; }
+
+    .detail-panel { min-height: 520px; }
+    .detail-empty { padding: 58px 30px; text-align: center; color: var(--gray); }
+    .detail-empty .mark { width: 54px; height: 54px; margin: 0 auto 14px; display: grid; place-items: center; background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(37, 99, 235, 0.22); border-radius: 8px; }
+    .detail-empty .mark svg { width: 27px; height: 27px; }
+    .detail-empty .mark.letter { font-family: var(--display); font-weight: 900; font-size: 31px; line-height: 1; }
+    .detail-empty b { display: block; font-family: var(--display); font-weight: 800; font-size: 27px; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink); line-height: 1; margin-bottom: 8px; }
+    .detail-empty p { max-width: 420px; margin: 0 auto 12px; font-size: 14px; line-height: 1.6; }
+    .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 16px; }
+    .loading { padding: 34px; text-align: center; font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray); }
+
+    .detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 15px 16px 13px; border-bottom: 1px solid var(--line); background: #fff; }
+    .detail-head .rec { font-size: 9.5px; }
+    .detail-title { margin: 4px 0 0; font-family: var(--display); font-weight: 800; font-size: 28px; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; overflow-wrap: anywhere; }
+    .detail-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+    .detail-badges .meta { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.04em; color: var(--gray-2); margin-left: 4px; }
+    .detail-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .reclass-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; justify-content: flex-end; }
+    .reclass-row label { font-family: var(--mono); font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--gray); }
+    .reclass-row select { height: 32px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 4px; background: #fff; color: var(--ink); font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .detail-body { padding: 15px 16px 18px; display: grid; gap: 16px; }
+    .toast { display: none; padding: 9px 11px; border-radius: 4px; font-size: 13px; line-height: 1.5; border: 1px solid transparent; overflow-wrap: anywhere; }
+    .toast.show { display: block; }
+    .toast.ok { background: #f0fdf4; border-color: #86efac; color: #166534; }
+    .toast.warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+    .toast.err { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+
+    .section-title { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-family: var(--mono); font-size: 9px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray); }
+    .section-title::after { content: ""; height: 1px; flex: 1; background: var(--line); }
+    .section-title .count { color: var(--gray-2); font-weight: 500; letter-spacing: 0.03em; }
+    .contact-bar { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; padding: 11px 12px; background: var(--ink); color: #fff; border-radius: 5px; }
+    .contact-bar .person { font-family: var(--display); font-weight: 700; font-size: 21px; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; }
+    .contact-bar .company { font-size: 13px; color: #bfdbfe; }
+    .contact-bar .contact-links { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; margin-left: auto; }
+    .contact-bar a { color: #fff; font-family: var(--mono); font-size: 11px; font-weight: 500; text-decoration: none; border-bottom: 1px solid rgba(147, 197, 253, 0.55); padding-bottom: 1px; }
+    .contact-bar a:hover { color: #93c5fd; }
+    .contact-bar .none { color: #b9c2d6; font-size: 13px; }
+
+    .brief-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+    .brief-cell { background: #fff; padding: 9px 11px 8px; min-height: 58px; }
+    .brief-cell.wide { grid-column: 1 / -1; }
+    .brief-cell.span-2 { grid-column: span 2; }
+    .brief-cell .k { font-family: var(--mono); font-size: 8px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray-2); }
+    .brief-cell .v { margin-top: 3px; font-size: 14px; font-weight: 500; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
+    .brief-cell .v.muted { color: var(--gray-2); font-weight: 400; }
+
+    .signals { display: flex; flex-wrap: wrap; gap: 5px; }
+    .sig { display: inline-flex; align-items: center; padding: 3px 7px; background: #f1f5f9; border: 1px solid #dbe2ea; border-radius: 3px; font-family: var(--mono); font-size: 8.5px; line-height: 1.4; color: var(--ink-2); }
+    .sig.good { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+    .sig.bad { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .sig.soft { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+    .source-line { display: flex; flex-wrap: wrap; gap: 4px 16px; font-family: var(--mono); font-size: 9.5px; line-height: 1.6; color: var(--gray); }
+    .source-line b { color: var(--ink-2); font-weight: 500; }
+    .source-line a { color: var(--blue-dark); text-decoration: none; overflow-wrap: anywhere; }
+    .source-line a:hover { text-decoration: underline; }
+
+    .transcript { display: grid; gap: 8px; }
+    .msg { border: 1px solid var(--line); border-radius: 5px; padding: 8px 10px 9px; background: #fff; border-left: 3px solid var(--ink); }
+    .msg.visitor { background: #eff6ff; border-color: #bfdbfe; border-left-color: var(--blue); }
+    .msg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-family: var(--mono); font-size: 8px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray); }
+    .msg.visitor .msg-head { color: #1e40af; }
+    .msg-head .time { font-weight: 400; letter-spacing: 0.02em; color: var(--gray-2); }
+    .msg-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; line-height: 1.52; color: var(--ink); }
+    .msg.visitor .msg-text { color: #172554; }
+
+    .note-row { display: flex; flex-direction: column; gap: 7px; }
+    .note-row textarea { width: 100%; min-height: 74px; resize: vertical; padding: 9px 10px; border: 1px solid var(--line-strong); border-radius: 4px; background: #fff; color: var(--ink); font-size: 13.5px; line-height: 1.5; outline: none; }
+    .note-row textarea:focus { border-color: var(--blue); }
+    .note-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .note-hint { font-family: var(--mono); font-size: 8.5px; color: var(--gray-2); }
+
+    .email-list { display: grid; gap: 7px; }
+    .email-row { border: 1px solid var(--line); border-left: 3px solid var(--line-strong); border-radius: 4px; padding: 8px 10px; background: #fff; }
+    .email-row.sent { border-left-color: #16a34a; }
+    .email-row.outbox { border-left-color: #f59e0b; }
+    .email-row.failed { border-left-color: #dc2626; }
+    .email-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .email-subject { font-weight: 600; font-size: 13.5px; overflow-wrap: anywhere; }
+    .email-meta { margin-top: 4px; font-family: var(--mono); font-size: 8.5px; line-height: 1.65; color: var(--gray); overflow-wrap: anywhere; }
+    .email-detail { margin-top: 3px; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); overflow-wrap: anywhere; }
+    .email-detail code { font-family: var(--mono); font-size: 10px; background: rgba(15, 23, 42, 0.06); padding: 1px 4px; border-radius: 2px; }
+    .muted { color: var(--gray-2); }
+
+    #page-alert { display: none; margin-top: 12px; }
+    #page-alert.show { display: block; }
+
+    @media (max-width: 1180px) {
+      .workspace { grid-template-columns: 340px minmax(0, 1fr); }
+      .brief-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 940px) {
+      .workspace { grid-template-columns: 1fr; }
+      .list-panel { position: static; max-height: 430px; }
+      .detail-panel { min-height: 420px; }
+      .email-pill { order: 3; max-width: 100%; }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding-left: 12px; padding-right: 12px; }
+      main.wrap { padding-top: 16px; }
+      h1 { font-size: 35px; }
+      .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .stat .n { font-size: 27px; }
+      .brief-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .brief-cell.span-2 { grid-column: 1 / -1; }
+      .detail-head { padding: 13px 12px 11px; }
+      .detail-body { padding: 13px 12px 16px; gap: 14px; }
+      .detail-actions { justify-content: flex-start; }
+      .reclass-row { justify-content: flex-start; }
+      .contact-bar .contact-links { margin-left: 0; }
+      .toolbar-note { margin-left: 0; flex-basis: 100%; }
+      .brand-name span { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/admin" aria-label="MadCraft Chat Desk">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M4.5 27V5h5.4L16 15.4 22.1 5h5.4v22h-5V12.7L16 23.1 10.5 12.7V27h-6Z" fill="#fff"/></svg>
+        </span>
+        <span class="brand-name">Madcraft Chat Desk <span>Operator</span></span>
+      </a>
+      <div class="top-actions">
+        <span class="email-pill {{ 'live' if email_status.live else 'warn' }}" title="{{ email_status.label }}">EMAIL: {{ email_status.label }}</span>
+        <a class="top-link" href="/" target="_blank" rel="noopener">Open chat page &nearr;</a>
+        <form class="logout-form" method="POST" action="{{ url_for('admin_logout') }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="logout-btn" type="submit">Log out</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <div>
+        <div class="kicker">// Shop inbox</div>
+        <h1>Chat Desk</h1>
+      </div>
+      <div class="head-actions">
+        <button type="button" class="btn-outline" id="refresh-btn">Refresh</button>
+        <a class="btn-blue" href="{{ url_for('admin_export_csv') }}">Export CSV</a>
+      </div>
+    </div>
+
+    {% if email_status.live %}
+    <div class="banner live" id="email-banner">
+      <div class="banner-text"><b>Email delivery is live.</b> {{ email_status.label }}. Alerts go to <b>{{ email_status.notify_email }}</b> from <code>{{ email_status.from_email }}</code>.</div>
+      <button type="button" class="btn-outline btn-small" id="test-email-btn">Send test email</button>
+      <div class="banner-result" id="test-email-result"></div>
+    </div>
+    {% else %}
+    <div class="banner warn" id="email-banner">
+      <div class="banner-text"><b>Email delivery is not set up yet.</b> Alerts are saved as .eml files in <code>data/outbox/</code> so no lead is lost. Add SMTP or Resend settings to <code>.env</code>, restart, then send a test email.</div>
+      <button type="button" class="btn-outline btn-small" id="test-email-btn">Send test email</button>
+      <div class="banner-result" id="test-email-result"></div>
+    </div>
+    {% endif %}
+
+    <div id="page-alert" class="toast err" role="alert"></div>
+
+    <div class="stats" aria-label="Chat counts">
+      <button type="button" class="stat all active" data-filter="all"><span class="k">All records</span><div class="n" data-count="all">-</div></button>
+      <button type="button" class="stat hot" data-filter="hot"><span class="k">Hot leads</span><div class="n" data-count="hot">-</div></button>
+      <button type="button" class="stat warm" data-filter="warm"><span class="k">Warm leads</span><div class="n" data-count="warm">-</div></button>
+      <button type="button" class="stat sus" data-filter="sus"><span class="k">SUS records</span><div class="n" data-count="sus">-</div></button>
+      <button type="button" class="stat open" data-filter="open"><span class="k">Open chats</span><div class="n" data-count="open">-</div></button>
+      <button type="button" class="stat review" data-filter="review"><span class="k">Needs review</span><div class="n" data-count="review">-</div></button>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search-input" type="search" placeholder="Search record, name, phone, email, company..." aria-label="Search chat records" autocomplete="off">
+      </div>
+      <span class="toolbar-note">Auto-refresh 20s &middot; Click a record to open it</span>
+    </div>
+
+    <div class="workspace">
+      <aside class="panel list-panel" aria-label="Chat records">
+        <div class="list-head">
+          <span class="label" id="list-label">All records</span>
+          <span class="shown" id="list-shown"></span>
+        </div>
+        <div class="list-scroll" id="list-scroll">
+          <div class="loading">Loading chat records...</div>
+        </div>
+      </aside>
+
+      <section class="panel detail-panel" id="detail-panel" aria-label="Selected chat record">
+        <div class="detail-empty">
+          <div class="mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8A2.5 2.5 0 0 1 17.5 16H10l-4.6 4.1c-.5.4-1.4.1-1.4-.6V16A2.5 2.5 0 0 1 4 13.5v-8Z"/><path d="M8 8.2h8M8 11.3h5"/></svg>
+          </div>
+          <b>Select a chat record</b>
+          <p>HOT leads have a complete job brief and contact details, or asked for a call. WARM records have real project details but are not ready yet. SUS records are spam, tests, or low-intent chats.</p>
+          <div class="legend">
+            <span class="badge hot">Hot</span>
+            <span class="badge warm">Warm</span>
+            <span class="badge sus">Sus</span>
+            <span class="badge open">Open</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    window.MC_ADMIN = {
+      csrf: {{ csrf|tojson }},
+      email: {{ email_status|tojson }},
+      business: {{ business|tojson }}
+    };
+  </script>
+  <script>
+    (function () {
+      "use strict";
+      var CFG = window.MC_ADMIN || {};
+
+      function $(id) { return document.getElementById(id); }
+
+      function h(tag, attrs) {
+        var node = document.createElement(tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (key) {
+            var val = attrs[key];
+            if (val === null || val === undefined || val === false) return;
+            if (key === "class") node.className = val;
+            else if (key === "text") node.textContent = val;
+            else if (key === "onclick" || key === "oninput" || key === "onchange") node.addEventListener(key.slice(2), val);
+            else if (val === true) node.setAttribute(key, "");
+            else node.setAttribute(key, val);
+          });
+        }
+        for (var i = 2; i < arguments.length; i++) {
+          var c = arguments[i];
+          if (c === null || c === undefined || c === false) continue;
+          if (Array.isArray(c)) {
+            c.forEach(function (cc) {
+              if (cc === null || cc === undefined || cc === false) return;
+              node.appendChild(typeof cc === "object" ? cc : document.createTextNode(String(cc)));
+            });
+          } else if (typeof c === "object") {
+            node.appendChild(c);
+          } else {
+            node.appendChild(document.createTextNode(String(c)));
+          }
+        }
+        return node;
+      }
+
+      function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); return node; }
+
+      function fmtTime(iso) {
+        if (!iso) return "";
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return iso;
+        return d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+      }
+
+      function safeHttp(url) {
+        if (!url) return "";
+        try {
+          var u = new URL(url, window.location.origin);
+          if (u.protocol === "http:" || u.protocol === "https:") return u.href;
+        } catch (e) {}
+        return "";
+      }
+
+      function badge(label, cls) {
+        return h("span", { class: "badge " + (cls || "") }, label);
+      }
+
+      function classLabel(cls) {
+        if (cls === "hot") return "Hot lead";
+        if (cls === "warm") return "Warm lead";
+        if (cls === "sus") return "SUS";
+        if (cls === "closed") return "Closed";
+        return "Open";
+      }
+
+      function showAlert(msg, kind) {
+        var el = $("page-alert");
+        el.className = "toast show " + (kind || "err");
+        el.textContent = msg;
+        window.clearTimeout(showAlert._t);
+        showAlert._t = window.setTimeout(function () { el.className = "toast err"; }, 7000);
+      }
+
+      async function api(path, options) {
+        var opts = Object.assign({ headers: {} }, options || {});
+        if (opts.body && typeof opts.body !== "string") {
+          opts.body = JSON.stringify(opts.body);
+          opts.headers["Content-Type"] = "application/json";
+        }
+        if (opts.method && opts.method !== "GET") opts.headers["X-CSRF-Token"] = CFG.csrf || "";
+        var res = await fetch(path, opts);
+        var data = await res.json().catch(function () { return {}; });
+        if (res.status === 401) {
+          window.location.href = "/admin/login";
+          throw new Error("Login required");
+        }
+        if (!res.ok) throw new Error(data.error || ("Request failed (" + res.status + ")"));
+        return data;
+      }
+
+      function emailMessage(result) {
+        if (!result) return "No email action was taken.";
+        if (result.status === "sent") return "Email sent to " + result.to + " via " + result.provider + ".";
+        if (result.status === "outbox") return "Email is not live. Record saved to outbox: " + (result.file_path || "data/outbox") + ".";
+        if (result.status === "failed") return "Email could not be sent: " + (result.detail || "unknown error") + (result.file_path ? " Backup: " + result.file_path : "");
+        return result.detail || "Email result unknown.";
+      }
+
+      function emailKindCls(kind) {
+        if (kind === "hot") return "hot";
+        if (kind === "warm") return "warm";
+        if (kind === "sus") return "sus";
+        return "open";
+      }
+
+      var state = {
+        filter: "all",
+        query: "",
+        selectedId: null,
+        cachedChats: [],
+        detail: null,
+        noteDirty: false,
+        afterReloadToast: null
+      };
+
+      var listScroll = $("list-scroll");
+      var detailPanel = $("detail-panel");
+
+      function setStats(counts) {
+        ["all", "hot", "warm", "sus", "open", "review"].forEach(function (key) {
+          var el = document.querySelector('[data-count="' + key + '"]');
+          if (el) el.textContent = counts && counts[key] !== undefined ? counts[key] : "0";
+        });
+      }
+
+      function renderList(chats) {
+        clear(listScroll);
+        var labels = { all: "All records", hot: "Hot leads", warm: "Warm leads", sus: "SUS records", open: "Open chats", review: "Needs review" };
+        $("list-label").textContent = labels[state.filter] || "Chat records";
+        $("list-shown").textContent = chats.length + (chats.length === 1 ? " record" : " records");
+        if (!chats.length) {
+          var empty = h("div", { class: "empty-list" },
+            h("b", null, state.query ? "No matches" : "No records yet"),
+            state.query ? "No chat records match this search." : "New chats will appear here as soon as a visitor sends a message."
+          );
+          listScroll.appendChild(empty);
+          return;
+        }
+        chats.forEach(function (c) {
+          var cls = c.lead_class || c.status || "open";
+          var contactLine = c.name || c.company || c.phone || c.email || "No contact yet";
+          var briefLine = [c.service, c.material, c.quantity ? c.quantity + " pcs" : "", c.timeline].filter(Boolean).join(" · ");
+          var item = h("button", { type: "button", class: "item cls-" + cls + (c.id === state.selectedId ? " active" : ""), onclick: function () { selectChat(c.id); } },
+            h("div", { class: "item-top" }, h("span", { class: "rec" }, c.record_no), badge(classLabel(cls), cls)),
+            h("div", { class: "item-name" }, contactLine),
+            briefLine ? h("div", { class: "item-meta" }, briefLine) : null,
+            h("div", { class: "item-preview" }, c.preview || "No messages yet."),
+            h("div", { class: "item-bottom" },
+              h("span", { class: "score" }, "SCORE " + c.score + (c.phone || c.email ? " · CONTACT" : "")),
+              c.bot_unsure ? h("span", { class: "review-tag", title: "The bot could not understand an answer. Read the transcript." }, "BOT NOT SURE") : null,
+              h("span", { class: "when" }, (c.ended ? "ended · " : "") + fmtTime(c.updated_at))
+            )
+          );
+          listScroll.appendChild(item);
+        });
+      }
+
+      async function loadList(opts) {
+        opts = opts || {};
+        var filterAtCall = state.filter;
+        var queryAtCall = state.query;
+        try {
+          var data = await api("/admin/api/chats?status=" + encodeURIComponent(filterAtCall) + "&q=" + encodeURIComponent(queryAtCall));
+          // Ignore a late answer for an old filter or search.
+          if (state.filter !== filterAtCall || state.query !== queryAtCall) return;
+          state.cachedChats = data.chats || [];
+          setStats(data.counts || {});
+          var found = state.selectedId && state.cachedChats.some(function (c) { return c.id === state.selectedId; });
+          if (found) {
+            renderList(state.cachedChats);
+          } else if (opts.autoSelectFirst && state.cachedChats.length) {
+            renderList(state.cachedChats);
+            selectChat(state.cachedChats[0].id);
+          } else if (state.selectedId && opts.clearIfMissing) {
+            selectChat(null);
+          } else {
+            renderList(state.cachedChats);
+          }
+        } catch (e) {
+          showAlert("Could not load chat records: " + e.message, "err");
+        }
+      }
+
+      function renderDetailEmpty() {
+        state.detail = null;
+        clear(detailPanel);
+        detailPanel.appendChild(h("div", { class: "detail-empty" },
+          h("div", { class: "mark letter", "aria-hidden": "true" }, "M"),
+          h("b", null, "Select a chat record"),
+          h("p", null, "HOT leads have a complete job brief and contact details, or asked for a call. WARM records have real project details but are not ready yet. SUS records are spam, tests, or low-intent chats.")
+        ));
+      }
+
+      function selectChat(id) {
+        state.selectedId = id || null;
+        state.noteDirty = false;
+        state.afterReloadToast = null;
+        renderList(state.cachedChats);
+        if (!state.selectedId) {
+          renderDetailEmpty();
+          return;
+        }
+        loadDetail(state.selectedId);
+      }
+
+      async function loadDetail(id, opts) {
+        opts = opts || {};
+        if (!opts.silent) {
+          clear(detailPanel);
+          detailPanel.appendChild(h("div", { class: "loading" }, "Loading record..."));
+        }
+        try {
+          var data = await api("/admin/api/chats/" + encodeURIComponent(id));
+          if (state.selectedId !== id) return;
+          state.detail = data;
+          renderDetail(data);
+          if (state.afterReloadToast) {
+            var t = state.afterReloadToast;
+            state.afterReloadToast = null;
+            showToast(t.msg, t.kind);
+          }
+        } catch (e) {
+          if (!opts.silent) {
+            clear(detailPanel);
+            detailPanel.appendChild(h("div", { class: "detail-empty" }, h("b", null, "Could not load this record"), h("p", null, e.message)));
+          }
+        }
+      }
+
+      function showToast(msg, kind) {
+        var el = document.getElementById("detail-toast");
+        if (!el) { showAlert(msg, kind === "ok" ? "ok" : "err"); return; }
+        el.className = "toast show " + (kind || "ok");
+        el.textContent = msg;
+        window.clearTimeout(showToast._t);
+        showToast._t = window.setTimeout(function () { if (el) el.className = "toast " + (kind || "ok"); }, 9000);
+      }
+
+      function linkEl(href, label) {
+        return h("a", { href: href, target: href.indexOf("http") === 0 ? "_blank" : null, rel: href.indexOf("http") === 0 ? "noopener noreferrer" : null }, label);
+      }
+
+      function renderDetail(data) {
+        var chat = data.chat || {};
+        var slots = data.slots || {};
+        var flags = data.flags || {};
+        var cls = chat.lead_class || chat.status || "open";
+        state.noteDirty = false;
+        clear(detailPanel);
+
+        // Header
+        var title = slots.contact_name || slots.company || (slots.phone || slots.email ? "Contact left" : "Chat record");
+        var contactBits = [];
+        if (slots.phone) contactBits.push(h("a", { href: "tel:" + slots.phone.replace(/[^\d+]/g, "") }, slots.phone));
+        if (slots.email) contactBits.push(h("a", { href: "mailto:" + slots.email }, slots.email));
+        var contactBar = h("div", { class: "contact-bar" },
+          h("div", null,
+            h("div", { class: "person" }, title),
+            slots.company && slots.company !== title ? h("div", { class: "company" }, slots.company) : null
+          ),
+          h("div", { class: "contact-links" },
+            contactBits.length ? contactBits : h("span", { class: "none" }, "No phone or email yet. Use the transcript to follow up."),
+            slots.contact_name && slots.company ? null : null
+          )
+        );
+
+        var contactedBtn = h("button", {
+          type: "button", class: "btn-small " + (chat.contacted_at ? "btn-blue" : "btn-outline"),
+          onclick: function () { toggleContacted(!!chat.contacted_at); }
+        }, chat.contacted_at ? "Contacted" : "Mark contacted");
+
+        var resendBtn = h("button", { type: "button", class: "btn-small btn-outline", onclick: function () { resendRecord(cls); } }, "Resend record");
+        var select = h("select", { id: "reclass-select", "aria-label": "Lead class" },
+          ["hot", "warm", "sus"].map(function (c) {
+            return h("option", { value: c, selected: c === cls ? true : null }, classLabel(c));
+          })
+        );
+        var reclassBtn = h("button", { type: "button", class: "btn-small btn-outline", onclick: function () { reclassify(select.value); } }, "Change class & email");
+
+        var header = h("div", { class: "detail-head" },
+          h("div", null,
+            h("div", { class: "rec" }, "RECORD " + (chat.record_no || "")),
+            h("h2", { class: "detail-title" }, title),
+            h("div", { class: "detail-badges" },
+              badge(classLabel(cls), cls),
+              flags.ended ? badge("Ended", "closed") : badge("Active", "live"),
+              (chat.bot_unsure || flags.bot_unsure) ? badge("Bot not sure", "review") : null,
+              chat.contacted_at ? badge("Contacted " + fmtTime(chat.contacted_at), "live") : null,
+              h("span", { class: "meta" }, "SCORE " + (chat.score || 0))
+            )
+          ),
+          h("div", null,
+            h("div", { class: "detail-actions" }, contactedBtn, resendBtn),
+            h("div", { class: "reclass-row" }, h("label", { for: "reclass-select" }, "Reclassify"), select, reclassBtn)
+          )
+        );
+
+        var body = h("div", { class: "detail-body" });
+        body.appendChild(h("div", { id: "detail-toast", class: "toast", role: "status" }));
+        body.appendChild(contactBar);
+
+        // Brief
+        var brief = h("div", null,
+          h("div", { class: "section-title" }, "Order brief"),
+          h("div", { class: "brief-grid" },
+            h("div", { class: "brief-cell" }, h("div", { class: "k" }, "Service"), h("div", { class: "v" + (slots.service ? "" : " muted") }, slots.service || "Not provided")),
+            h("div", { class: "brief-cell" }, h("div", { class: "k" }, "Part"), h("div", { class: "v" + (slots.part ? "" : " muted") }, slots.part || "Not provided")),
+            h("div", { class: "brief-cell" }, h("div", { class: "k" }, "Material"), h("div", { class: "v" + (slots.material ? "" : " muted") }, (slots.material || "Not provided") + (slots.thickness && slots.material && slots.material.toLowerCase().indexOf(String(slots.thickness).toLowerCase()) === -1 ? ", " + slots.thickness : (!slots.material && slots.thickness ? " (" + slots.thickness + ")" : "")))),
+            h("div", { class: "brief-cell" }, h("div", { class: "k" }, "Quantity"), h("div", { class: "v" + (slots.quantity ? "" : " muted") }, slots.quantity || "Not provided")),
+            h("div", { class: "brief-cell" }, h("div", { class: "k" }, "Timeline"), h("div", { class: "v" + (slots.timeline ? "" : " muted") }, slots.timeline || "Not provided")),
+            h("div", { class: "brief-cell" }, h("div", { class: "k" }, "Finish"), h("div", { class: "v" + (slots.finish ? "" : " muted") }, slots.finish || "Not provided")),
+            h("div", { class: "brief-cell" }, h("div", { class: "k" }, "File"), h("div", { class: "v" + (slots.file_status ? "" : " muted") }, slots.file_status || "Not provided")),
+            h("div", { class: "brief-cell" }, h("div", { class: "k" }, "Delivery"), h("div", { class: "v" + (slots.shipping ? "" : " muted") }, slots.shipping || "Not provided")),
+            h("div", { class: "brief-cell span-2" }, h("div", { class: "k" }, "Contact notes"), h("div", { class: "v" + (slots.contact_name || slots.company ? "" : " muted") }, [slots.contact_name, slots.company].filter(Boolean).join(" · ") || "No name or company")),
+            h("div", { class: "brief-cell span-2" }, h("div", { class: "k" }, "Notes"), h("div", { class: "v" + (slots.notes ? "" : " muted") }, slots.notes || "None")),
+            flags.contact_declined ? h("div", { class: "brief-cell wide" }, h("div", { class: "k" }, "Contact preference"), h("div", { class: "v" }, "Visitor chose not to leave contact details. They were offered the phone number.")) : null
+          )
+        );
+        body.appendChild(brief);
+
+        // Signals
+        var sigs = h("div", { class: "signals" });
+        (data.signals || []).forEach(function (s) { sigs.appendChild(h("span", { class: "sig good" }, s)); });
+        if (!(data.signals || []).length) sigs.appendChild(h("span", { class: "sig" }, "No strong buying signals yet"));
+        (data.sus_flags || []).forEach(function (f) { sigs.appendChild(h("span", { class: "sig bad" }, "SUS: " + f)); });
+        (data.soft_flags || []).forEach(function (f) { sigs.appendChild(h("span", { class: "sig soft" }, "SOFT: " + f)); });
+        (data.unsure_fields || []).forEach(function (f) { sigs.appendChild(h("span", { class: "sig soft" }, "BOT NOT SURE: " + f)); });
+        body.appendChild(h("div", null, h("div", { class: "section-title" }, "Signals & filter ", h("span", { class: "count" }, "score " + (chat.score || 0))), sigs));
+
+        // Source
+        var pageHref = safeHttp(chat.page_url);
+        var sourceBits = [];
+        if (pageHref) sourceBits.push(h("span", null, "Page: ", linkEl(pageHref, pageHref)));
+        else if (chat.page_url) sourceBits.push(h("span", null, "Page: " + chat.page_url));
+        if (chat.lead_source) sourceBits.push(h("span", null, "Lead source: ", h("b", null, chat.lead_source)));
+        sourceBits.push(h("span", null, "Started: ", h("b", null, fmtTime(chat.created_at))));
+        sourceBits.push(h("span", null, "Updated: ", h("b", null, fmtTime(chat.updated_at))));
+        sourceBits.push(h("span", null, "Last emailed: ", h("b", null, chat.last_emailed_class || "none")));
+        body.appendChild(h("div", { class: "source-line" }, sourceBits));
+
+        // Transcript
+        var transcript = h("div", { class: "transcript" });
+        var msgs = data.messages || [];
+        if (!msgs.length) {
+          transcript.appendChild(h("div", { class: "muted" }, "No messages in this record."));
+        } else {
+          msgs.forEach(function (m) {
+            if (m.role !== "visitor" && m.role !== "assistant") return;
+            transcript.appendChild(h("div", { class: "msg " + m.role },
+              h("div", { class: "msg-head" },
+                h("span", null, m.role === "visitor" ? "Visitor" : "MadCraft Assistant"),
+                h("span", { class: "time" }, fmtTime(m.created_at))
+              ),
+              h("div", { class: "msg-text" }, m.text || "")
+            ));
+          });
+        }
+        body.appendChild(h("div", null, h("div", { class: "section-title" }, "Transcript ", h("span", { class: "count" }, msgs.length + (msgs.length === 1 ? " message" : " messages"))), transcript));
+
+        // Internal note
+        var note = h("textarea", { id: "admin-note", placeholder: "Internal note for the MadCraft team (not shown to the visitor)...", maxlength: "2000" });
+        note.value = chat.admin_note || "";
+        note.addEventListener("input", function () { state.noteDirty = true; });
+        var noteHint = h("span", { class: "note-hint" }, "Only visible on this desk.");
+        var saveNoteBtn = h("button", { type: "button", class: "btn-small btn-outline", onclick: function () { saveNote(note.value, saveNoteBtn); } }, "Save note");
+        body.appendChild(h("div", null,
+          h("div", { class: "section-title" }, "Internal note"),
+          h("div", { class: "note-row" }, note, h("div", { class: "note-actions" }, saveNoteBtn, noteHint))
+        ));
+
+        // Emails
+        var emailList = h("div", { class: "email-list" });
+        var emails = data.emails || [];
+        if (!emails.length) {
+          emailList.appendChild(h("div", { class: "muted" }, "No alert emails for this record yet."));
+        } else {
+          emails.forEach(function (em) {
+            var st = em.status || "unknown";
+            var detail = h("div", { class: "email-detail" }, em.detail || "");
+            if (em.file_path) detail.appendChild(document.createTextNode(" " + em.file_path));
+            emailList.appendChild(h("div", { class: "email-row " + st },
+              h("div", { class: "email-top" },
+                badge((em.kind || "").toUpperCase(), emailKindCls(em.kind)),
+                badge(st, st),
+                h("span", { class: "email-subject" }, em.subject || "(no subject)")
+              ),
+              h("div", { class: "email-meta" }, fmtTime(em.created_at) + " · to " + (em.to_addr || "?") + " · via " + (em.provider || "?")),
+              detail
+            ));
+          });
+        }
+        body.appendChild(h("div", null, h("div", { class: "section-title" }, "Alert emails ", h("span", { class: "count" }, emails.length ? emails.length + " total" : "")), emailList));
+
+        detailPanel.appendChild(header);
+        detailPanel.appendChild(body);
+      }
+
+      async function toggleContacted(wasContacted) {
+        if (!state.selectedId) return;
+        try {
+          var data = await api("/admin/api/chats/" + encodeURIComponent(state.selectedId) + "/contacted", { method: "POST", body: { contacted: !wasContacted } });
+          state.afterReloadToast = { msg: !wasContacted ? "Marked as contacted." : "Contacted mark removed.", kind: "ok" };
+          await Promise.all([loadDetail(state.selectedId, { silent: true }), loadList({})]);
+        } catch (e) { showToast(e.message, "err"); }
+      }
+
+      async function resendRecord(cls) {
+        if (!state.selectedId) return;
+        var kind = (cls === "hot" || cls === "warm" || cls === "sus") ? cls : "warm";
+        try {
+          var data = await api("/admin/api/chats/" + encodeURIComponent(state.selectedId) + "/resend", { method: "POST", body: { kind: kind } });
+          state.afterReloadToast = { msg: emailMessage(data.email), kind: data.email && data.email.status === "sent" ? "ok" : "warn" };
+          await Promise.all([loadDetail(state.selectedId, { silent: true }), loadList({})]);
+        } catch (e) { showToast(e.message, "err"); }
+      }
+
+      async function reclassify(newClass) {
+        if (!state.selectedId) return;
+        if (!window.confirm("Change this record to " + classLabel(newClass).toUpperCase() + " and email the record again?")) return;
+        try {
+          var data = await api("/admin/api/chats/" + encodeURIComponent(state.selectedId) + "/reclassify", { method: "POST", body: { lead_class: newClass } });
+          state.afterReloadToast = { msg: "Class changed to " + classLabel(newClass) + ". " + emailMessage(data.email), kind: data.email && data.email.status === "sent" ? "ok" : "warn" };
+          await Promise.all([loadDetail(state.selectedId, { silent: true }), loadList({})]);
+        } catch (e) { showToast(e.message, "err"); }
+      }
+
+      async function saveNote(value, btn) {
+        if (!state.selectedId) return;
+        btn.disabled = true;
+        try {
+          await api("/admin/api/chats/" + encodeURIComponent(state.selectedId) + "/note", { method: "POST", body: { note: value } });
+          state.noteDirty = false;
+          if (state.detail && state.detail.chat) state.detail.chat.admin_note = value;
+          showToast("Internal note saved.", "ok");
+        } catch (e) { showToast(e.message, "err"); }
+        btn.disabled = false;
+      }
+
+      $("refresh-btn").addEventListener("click", function () {
+        loadList({ clearIfMissing: false });
+        if (state.selectedId) loadDetail(state.selectedId, { silent: true });
+      });
+
+      document.querySelectorAll(".stat").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.filter = btn.getAttribute("data-filter") || "all";
+          document.querySelectorAll(".stat").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          loadList({ autoSelectFirst: true, clearIfMissing: true });
+        });
+      });
+
+      var searchTimer = null;
+      $("search-input").addEventListener("input", function (e) {
+        window.clearTimeout(searchTimer);
+        var val = e.target.value || "";
+        searchTimer = window.setTimeout(function () {
+          state.query = val.trim();
+          loadList({ autoSelectFirst: true, clearIfMissing: true });
+        }, 280);
+      });
+
+      var testBtn = $("test-email-btn");
+      if (testBtn) {
+        testBtn.addEventListener("click", async function () {
+          var resultEl = $("test-email-result");
+          testBtn.disabled = true;
+          resultEl.className = "banner-result";
+          resultEl.textContent = "Sending test email...";
+          try {
+            var data = await api("/admin/api/test-email", { method: "POST", body: {} });
+            var em = data.email || {};
+            resultEl.className = "banner-result " + (em.status === "sent" ? "ok" : "warn");
+            resultEl.textContent = em.status === "sent"
+              ? emailMessage(em)
+              : ("Email is not live yet. Test message saved to outbox: " + (em.file_path || "data/outbox") + ".");
+            testBtn.textContent = em.status === "sent" ? "Send another test" : "Send test email";
+          } catch (e) {
+            resultEl.className = "banner-result warn";
+            resultEl.textContent = e.message;
+          }
+          testBtn.disabled = false;
+        });
+      }
+
+      // Start
+      loadList({ autoSelectFirst: true, clearIfMissing: true });
+      window.setInterval(function () {
+        if (document.hidden) return;
+        loadList({ clearIfMissing: false });
+        if (state.selectedId && !state.noteDirty) loadDetail(state.selectedId, { silent: true });
+      }, 20000);
+    })();
+  </script>
+</body>
+</html>

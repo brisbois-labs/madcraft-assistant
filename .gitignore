@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+legacy/
+.tmpdata/
+data/*
+!data/.gitkeep
